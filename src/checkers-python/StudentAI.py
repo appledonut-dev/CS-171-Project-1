@@ -65,18 +65,25 @@ class MCTSNode():
 
     def simulate(self, turn_limit = 100):
         turn_counter = 0
-        winner = 0
         turn = self.color
-        while turn_counter < turn_limit and not winner:
+        while turn_counter < turn_limit:
+            if self.board.tie_counter >= self.board.tie_max:
+                return -1
+            if self.board.black_count == 0:
+                return 2
+            if self.board.white_count == 0:
+                return 1
+            
             moves_2d = self.board.get_all_possible_moves(turn)
             moves = [m for checker_moves in moves_2d for m in checker_moves]
+            if not moves:
+                return self.opponent[turn]
+            
             rand_move = choice(moves)
             self.board.make_move(rand_move, turn)
-            winner = self.board.is_win(turn)
             turn = self.opponent[turn]
             turn_counter += 1
-        if winner == 0: winner = -1 # default to tie
-        return winner
+        return -1 # default to tie
     
     def backpropagate(self, winner):
         node = self
@@ -116,12 +123,13 @@ class StudentAI():
             self.board.make_move(move, self.opponent[self.color])
             match = None
             for child in self.root.children:
-                if child.move == move:
+                if child.move.seq == move.seq:
                     match = child
                     break
             if match is not None:
                 match.parent = None
                 self.root = match # move root to matching board
+                self.root.counter = len(self.board.saved_move)
             else:
                 self.root = MCTSNode(self.board, None, self.color, None)
         self.build_tree(sqrt(2), 2)
@@ -129,6 +137,7 @@ class StudentAI():
         self.root = self.root.return_best_child() # move best move child to root
         self.root.parent = None
         self.board.make_move(self.root.move, self.color)
+        self.root.counter = len(self.board.saved_move)
         return self.root.move
             
     def build_tree(self, c, time_limit):
