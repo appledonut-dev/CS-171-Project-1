@@ -80,11 +80,12 @@ class MCTSNode():
                 winner = child.simulate()
                 child.reset()
                 if winner == 1:
-                    black = 1
+                    black += 1
                 elif winner == 2:
-                    white = 1
+                    white += 1
                 else:
-                    black = white = 0.5
+                    black += 0.5
+                    white += 0.5
             child.backpropagate_multiple(black, white, runs)
         else:
             child.backpropagate(child.winner)
