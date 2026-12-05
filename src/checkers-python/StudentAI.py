@@ -43,7 +43,7 @@ class MCTSNode():
                 return
             
         if self.unexplored:
-            self.expand()
+            self.expand2()
             return
         else:
             max_child = max(self.children, key=lambda child: child.uct_value(c)) # chooses the first max
@@ -60,6 +60,30 @@ class MCTSNode():
         child.winner = child.board.is_win(self.color)
         if child.winner == 0:
             child.backpropagate(child.simulate())
+        else:
+            child.backpropagate(child.winner)
+
+    def expand2(self, runs = 4):
+        move = self.unexplored.pop()
+        self.board.make_move(move, self.color)
+        # we make move before initializing child node to give child node correct turn
+        child = MCTSNode(self.board, move, self.opponent[self.color], self)
+        self.children.append(child)
+        # set winner flag for child
+        child.winner = child.board.is_win(self.color)
+        if child.winner == 0:
+            black = white = 0
+            # runs = 4
+            for i in range(runs):
+                winner = child.simulate()
+                child.reset()
+                if winner == 1:
+                    black = 1
+                elif winner == 2:
+                    white = 1
+                else:
+                    black = white = 0.5
+            child.backpropagate_multiple(black, white, runs)
         else:
             child.backpropagate(child.winner)
 
@@ -95,6 +119,18 @@ class MCTSNode():
                     node.wins += 1
                 elif winner == -1:
                     node.wins += 0.5
+            node = node.parent
+
+    def backpropagate_multiple(self, black, white, runs):
+        node = self
+        while node is not None:
+            node.visits += runs
+            if node.parent is not None:
+                turn = node.parent.color
+                if 1 == turn:
+                    node.wins += black
+                elif 2 == turn:
+                    node.wins += white
             node = node.parent
         
     def return_best_child(self):
