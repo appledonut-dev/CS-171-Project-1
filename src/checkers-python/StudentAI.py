@@ -11,6 +11,7 @@ class MCTSNode():
         self.board = board
         self.move = move
         self.counter = len(self.board.saved_move)
+        self.tie_counter = self.board.tie_counter
         self.color = color
         self.opponent = {1:2,2:1}
         self.parent = parent
@@ -27,6 +28,7 @@ class MCTSNode():
         offset = len(self.board.saved_move) - self.counter
         for i in range(offset):
             self.board.undo()
+        self.board.tie_counter = self.tie_counter
         
     def select(self, c):
         if self.winner != 0: # reached terminal state
