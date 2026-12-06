@@ -7,6 +7,12 @@ from time import time
 #Students can modify anything except the class name and exisiting functions and varibles.
 
 class MCTSNode():
+    our_color = 2
+    
+    @staticmethod
+    def set_our_color(color):
+        MCTSNode.our_color = color
+
     def __init__(self, board, move = None, color = None, parent = None):
         self.board = board
         self.move = move
@@ -74,7 +80,7 @@ class MCTSNode():
         # set winner flag for child
         child.winner = child.board.is_win(self.color)
         if child.winner == 0:
-            black = white = 0
+            black = white = ties = 0
             # runs = 4
             for i in range(runs):
                 winner = child.simulate()
@@ -84,11 +90,17 @@ class MCTSNode():
                 elif winner == 2:
                     white += 1
                 else:
-                    black += 0.5
-                    white += 0.5
-            child.backpropagate_multiple(black, white, runs)
+                    ties += 1
+            child.backpropagate_multiple(black, white, ties, runs)
         else:
-            child.backpropagate(child.winner)
+            black = white = ties = 0
+            if winner == 1:
+                black = 1
+            elif winner == 2:
+                white = 1
+            else:
+                ties = 1
+            child.backpropagate_multiple(black, white, ties, 1)
 
     def simulate(self, turn_limit = 100):
         turn_counter = 0
@@ -124,7 +136,7 @@ class MCTSNode():
                     node.wins += 0.5
             node = node.parent
 
-    def backpropagate_multiple(self, black, white, runs):
+    def backpropagate_multiple(self, black, white, ties, runs):
         node = self
         while node is not None:
             node.visits += runs
@@ -134,6 +146,10 @@ class MCTSNode():
                     node.wins += black
                 elif 2 == turn:
                     node.wins += white
+                if turn == MCTSNode.our_color:
+                    node.wins += 0.25 * ties
+                else:
+                    node.wins += 0.75 * ties
             node = node.parent
         
     def return_best_child(self):
@@ -158,6 +174,7 @@ class StudentAI():
         if len(move) == 0:
             self.color = 1  # if no enemy move, that means we're first (color = 1)
             self.root.color = 1
+            MCTSNode.set_our_color(1)
         else:
             self.board.make_move(move, self.opponent[self.color])
             match = None
