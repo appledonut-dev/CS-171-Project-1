@@ -94,9 +94,9 @@ class MCTSNode():
             child.backpropagate_multiple(black, white, ties, runs)
         else:
             black = white = ties = 0
-            if winner == 1:
+            if child.winner == 1:
                 black = 1
-            elif winner == 2:
+            elif child.winner == 2:
                 white = 1
             else:
                 ties = 1
@@ -188,7 +188,7 @@ class StudentAI():
                 self.root.counter = len(self.board.saved_move)
             else:
                 self.root = MCTSNode(self.board, None, self.color, None)
-        self.build_tree(sqrt(2), 2)
+        self.build_tree(sqrt(2), 2.5)
         
         self.root = self.root.return_best_child() # move best move child to root
         self.root.parent = None
